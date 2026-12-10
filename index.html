@@ -229,14 +229,16 @@
       .widget { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; margin-bottom: 26px; box-shadow: var(--shadow); }
       .widget h3 { font-family: "Playfair Display", Georgia, serif; font-size: 1.25rem; margin: 0 0 16px; display: flex; align-items: center; gap: 12px; }
       .widget h3::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-      .widget.about { background: var(--blush-soft); border-color: transparent; text-align: center; }
-      .widget.about .mono {
-        width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%;
-        background: var(--blush); color: #fff; display: flex; align-items: center; justify-content: center;
-        font-family: "Playfair Display", Georgia, serif; font-size: 1.7rem; font-weight: 700;
-      }
-      .widget.about p { color: var(--ink-soft); margin: 0 0 6px; }
-      .widget.about .sig { font-family: "Playfair Display", Georgia, serif; font-style: italic; color: var(--blush-deep); }
+      .widget.about { background: var(--surface); text-align: center; padding: 36px 28px 32px; }
+      .widget.about h3 { justify-content: center; font-size: 1.35rem; margin: 0 0 14px; }
+      .widget.about h3::after { display: none; }
+      .widget.about .about-divider { width: 52px; height: 1px; background: var(--gold); margin: 0 auto 20px; }
+      .widget.about .about-intro { color: var(--ink-soft); margin: 0 auto; line-height: 1.7; max-width: 30ch; }
+      .widget.about .about-cats { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; row-gap: 8px; }
+      .widget.about .about-cats li { display: inline-flex; align-items: center; }
+      .widget.about .about-cats li:not(:last-child)::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--gold); margin: 0 11px; flex: none; }
+      .widget.about .about-cats a { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); padding: 4px 0; min-height: 2rem; display: inline-flex; align-items: center; }
+      .widget.about .about-cats a:hover { color: var(--blush); }
       .pop { display: flex; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); align-items: flex-start; }
       .pop:last-child { border-bottom: 0; padding-bottom: 0; }
       .pop:first-of-type { padding-top: 0; }
@@ -682,10 +684,17 @@
           <!-- ======= Sidebar ======= -->
           <aside class="sidebar" aria-label="Sidebar">
             <div class="widget about">
-              <div class="mono" aria-hidden="true">G</div>
-              <h3 style="justify-content:center">About Gloella</h3>
-              <p>A UK lifestyle magazine about glowing from the inside out — beauty, style, good food, slow travel and a home that feels like a hug.</p>
-              <p class="sig">— glow naturally, live beautifully</p>
+              <h3>About Gloella</h3>
+              <div class="about-divider" aria-hidden="true"></div>
+              <p class="about-intro">A UK lifestyle magazine about glowing from the inside out — beauty, style, good food, slow travel and a home that feels like a hug.</p>
+              <ul class="about-cats">
+                <li><a href="#beauty">Beauty</a></li>
+                <li><a href="#fashion">Fashion</a></li>
+                <li><a href="#food">Food</a></li>
+                <li><a href="#travel">Travel</a></li>
+                <li><a href="#wellness">Wellness</a></li>
+                <li><a href="#home-living">Home &amp; Living</a></li>
+              </ul>
             </div>
             <div class="widget">
               <h3>Popular Posts</h3>
