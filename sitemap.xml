@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://gloellauk.github.io/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -487,4 +487,34 @@
     <priority>0.8</priority>
   </url>
   <url><loc>https://gloellauk.github.io/christmas-supermarket-opening-times-uk.html</loc><lastmod>2026-12-24</lastmod></url>
+  <url>
+    <loc>https://gloellauk.github.io/boxing-day-supermarket-opening-times-uk.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gloellauk.github.io/boxing-day-sales-uk-2026.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gloellauk.github.io/whats-open-christmas-day-uk.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gloellauk.github.io/how-long-christmas-leftovers-keep.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gloellauk.github.io/when-to-take-christmas-tree-down-recycle-uk.html</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
