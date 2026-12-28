@@ -87,9 +87,6 @@
         color: var(--muted);
       }
       .topbar .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 6px; padding-bottom: 6px; flex-wrap: wrap; }
-      .topbar .socials { display: flex; gap: 4px; }
-      .topbar .socials a { padding: 8px 10px; display: inline-flex; align-items: center; min-height: 2rem; }
-      .topbar .socials a:hover { color: var(--blush); }
 
       /* ---------- Masthead ---------- */
       .masthead { text-align: center; padding: 34px 20px 22px; }
@@ -408,13 +405,137 @@
     <!-- ======= Top bar ======= -->
     <div class="topbar">
       <div class="wrap">
-        <span>Thursday, 10 December 2026 · London, UK</span>
-        <span class="socials">
-          
-          
-          
-          
-        </span>
+        <span id="visitorDateLocation" aria-live="polite"></span>
+        <script>
+          /* Visitor's own date + location.
+             Shows the visitor's local date immediately, with their timezone
+             city/country as the fallback location. If they allow location
+             permission, the fallback is replaced by their actual city/country.
+             Coordinates are rounded to about 1 km before the reverse-geocode
+             lookup, and nothing is stored. Denied/unavailable permission
+             simply keeps the timezone fallback. */
+          (function () {
+            var el = document.getElementById("visitorDateLocation");
+            if (!el) { return; }
+
+            var COUNTRY_BY_TIMEZONE = {
+              "Europe/London": "UK", "Europe/Dublin": "Ireland",
+              "Europe/Paris": "France", "Europe/Berlin": "Germany",
+              "Europe/Madrid": "Spain", "Europe/Rome": "Italy",
+              "Europe/Amsterdam": "Netherlands", "Europe/Brussels": "Belgium",
+              "Europe/Zurich": "Switzerland", "Europe/Vienna": "Austria",
+              "Europe/Stockholm": "Sweden", "Europe/Oslo": "Norway",
+              "Europe/Copenhagen": "Denmark", "Europe/Helsinki": "Finland",
+              "Europe/Warsaw": "Poland", "Europe/Prague": "Czechia",
+              "Europe/Lisbon": "Portugal", "Europe/Athens": "Greece",
+              "Europe/Bucharest": "Romania", "Europe/Budapest": "Hungary",
+              "Europe/Istanbul": "Türkiye", "Europe/Moscow": "Russia",
+              "Europe/Kyiv": "Ukraine", "Europe/Kiev": "Ukraine",
+              "Asia/Dhaka": "Bangladesh", "Asia/Kolkata": "India",
+              "Asia/Calcutta": "India", "Asia/Karachi": "Pakistan",
+              "Asia/Colombo": "Sri Lanka", "Asia/Kathmandu": "Nepal",
+              "Asia/Dubai": "UAE", "Asia/Riyadh": "Saudi Arabia",
+              "Asia/Qatar": "Qatar", "Asia/Singapore": "Singapore",
+              "Asia/Kuala_Lumpur": "Malaysia", "Asia/Bangkok": "Thailand",
+              "Asia/Jakarta": "Indonesia", "Asia/Manila": "Philippines",
+              "Asia/Hong_Kong": "Hong Kong", "Asia/Shanghai": "China",
+              "Asia/Tokyo": "Japan", "Asia/Seoul": "South Korea",
+              "America/New_York": "USA", "America/Chicago": "USA",
+              "America/Denver": "USA", "America/Phoenix": "USA",
+              "America/Los_Angeles": "USA", "America/Anchorage": "USA",
+              "Pacific/Honolulu": "USA", "America/Toronto": "Canada",
+              "America/Vancouver": "Canada", "America/Mexico_City": "Mexico",
+              "America/Sao_Paulo": "Brazil",
+              "America/Argentina/Buenos_Aires": "Argentina",
+              "America/Santiago": "Chile", "America/Lima": "Peru",
+              "America/Bogota": "Colombia",
+              "Australia/Sydney": "Australia", "Australia/Melbourne": "Australia",
+              "Australia/Brisbane": "Australia", "Australia/Perth": "Australia",
+              "Australia/Adelaide": "Australia",
+              "Pacific/Auckland": "New Zealand",
+              "Africa/Cairo": "Egypt", "Africa/Lagos": "Nigeria",
+              "Africa/Johannesburg": "South Africa", "Africa/Nairobi": "Kenya",
+              "Africa/Casablanca": "Morocco"
+            };
+
+            function timezoneLocation() {
+              var tz = "";
+              try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+              if (!tz || tz === "UTC" || tz === "Etc/UTC" || tz === "Etc/GMT") { return ""; }
+              var city = tz.split("/").pop().replace(/_/g, " ");
+              var country = COUNTRY_BY_TIMEZONE[tz] || "";
+              return country && country !== city ? city + ", " + country : city;
+            }
+
+            var currentLocation = timezoneLocation();
+
+            function render() {
+              var date = new Intl.DateTimeFormat("en-GB", {
+                weekday: "long", day: "numeric", month: "long", year: "numeric"
+              }).format(new Date());
+              el.textContent = currentLocation ? date + " \u00B7 " + currentLocation : date;
+            }
+
+            function scheduleMidnightRefresh() {
+              var now = new Date();
+              var next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+              setTimeout(function () { render(); scheduleMidnightRefresh(); }, next - now);
+            }
+
+            render();
+            scheduleMidnightRefresh();
+
+            function clean(value) {
+              return typeof value === "string" ? value.trim().slice(0, 60) : "";
+            }
+
+            function usePreciseLocation(position) {
+              if (!position || !position.coords || typeof fetch !== "function") { return; }
+              /* Round to 2 decimals (~1 km): enough for a city, not an address. */
+              var lat = Math.round(position.coords.latitude * 100) / 100;
+              var lon = Math.round(position.coords.longitude * 100) / 100;
+              var url = "https://api.bigdatacloud.net/data/reverse-geocode-client" +
+                "?latitude=" + encodeURIComponent(lat) +
+                "&longitude=" + encodeURIComponent(lon) +
+                "&localityLanguage=en";
+              fetch(url).then(function (res) {
+                if (!res.ok) { throw new Error("reverse geocode failed"); }
+                return res.json();
+              }).then(function (data) {
+                var city = clean(data.city) || clean(data.locality);
+                var country = clean(data.countryName);
+                if (country === "United Kingdom") { country = "UK"; }
+                if (country === "United States of America" || country === "United States") { country = "USA"; }
+                if (country === "United Arab Emirates") { country = "UAE"; }
+                if (!city && !country) { return; }
+                currentLocation = city && country && city !== country
+                  ? city + ", " + country
+                  : (city || country);
+                render();
+              }).catch(function () { /* keep the timezone fallback */ });
+            }
+
+            function requestLocation() {
+              if (!navigator.geolocation) { return; }
+              navigator.geolocation.getCurrentPosition(usePreciseLocation, function () {
+                /* denied / unavailable / timed out: keep the timezone fallback */
+              }, { timeout: 8000, maximumAge: 600000, enableHighAccuracy: false });
+            }
+
+            if (navigator.permissions && navigator.permissions.query) {
+              navigator.permissions.query({ name: "geolocation" }).then(function (status) {
+                if (status.state === "granted" || status.state === "prompt") {
+                  requestLocation();
+                }
+                status.onchange = function () {
+                  if (status.state === "granted") { requestLocation(); }
+                };
+              }).catch(requestLocation);
+            } else {
+              requestLocation();
+            }
+          })();
+        </script>
       </div>
     </div>
 
